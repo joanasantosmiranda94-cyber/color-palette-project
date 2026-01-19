@@ -1,0 +1,35 @@
+# Byte-compiled / Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Python packaging
+*.egg-info/
+dist/
+build/
+
+# VS Code / IDEs
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# dotenv (não subir credenciais)
+.env
+.env.*
+
+# Flask uploads (opcional, caso guardes imagens)
+uploads/
+
+# Logs
+*.log
+
+# Python compiled files
+*.pyc

@@ -1,0 +1,207 @@
+<!DOCTYPE HTML>
+<!--
+	Story by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>Story by HTML5 UP</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<link rel="stylesheet" href="../static/css/main.css" />
+		<noscript><link rel="stylesheet" href="../static/css/noscript.css" /></noscript>
+	</head>
+	<body class="is-preload">
+
+		<!-- Wrapper -->
+			<div id="wrapper" class="divided">
+
+				<!-- One -->
+					<section class="banner style1 orient-left content-align-left image-position-right fullscreen onload-image-fade-in onload-content-fade-right">
+						<div class="content">
+							<h1>Image Color Palette Generator</h1>
+							<p class="major">This web application extracts the dominant color palette from an image.
+								By combining image processing techniques with Python and NumPy,
+								it allows users to visualize the main colors of any uploaded image in a simple and intuitive way.
+							</p>
+							<ul class="actions stacked">
+								<li><a href="#first" class="button big wide smooth-scroll-middle">Get Started</a></li>
+							</ul>
+						</div>
+						<div class="image">
+							<img src="../static/images/banner.jpg" alt="" />
+						</div>
+					</section>
+
+				<!-- Two -->
+					<section class="spotlight style1 orient-right content-align-left image-position-center onscroll-image-fade-in" id="first">
+						<div class="content">
+							<h2>Upload an Image</h2>
+							<p>
+								Select an image from your device to extract its dominant color palette.
+								The uploaded image will be displayed on the right for preview.
+							</p>
+							<form id="imageForm">
+								<input
+									type="file"
+									id="imageUpload"
+									name="image"
+									accept="image/*"
+									required
+									style="margin-bottom: 1em;"
+								>
+
+								<button type="submit" class="button">
+									Show Palette
+								</button>
+							</form>
+						</div>
+
+						<div class="image">
+							<img id="imagePreview" src="../static/images/spotlight01.jpg" alt="Image preview" />
+						</div>
+					</section>
+
+				<!-- Palette Display -->
+					<section id="paletteSection" style="display:none;">
+						<h2>Dominant Colors</h2>
+						<div id="paletteContainer" style="margin-top: 10px;"></div>
+					</section>
+
+					<script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+
+				<!-- Seven -->
+					<section class="wrapper style1 align-center">
+						<div class="inner medium">
+							<h2>Get in touch</h2>
+							<form method="post" action="/send-message">
+								<div class="fields">
+									<div class="field half">
+										<label for="name">Name</label>
+										<input type="text" name="name" id="name" value="" />
+									</div>
+									<div class="field half">
+										<label for="email">Email</label>
+										<input type="email" name="email" id="email" value="" />
+									</div>
+									<div class="field">
+										<label for="message">Message</label>
+										<textarea name="message" id="message" rows="6"></textarea>
+									</div>
+								</div>
+								<ul class="actions special">
+									<li><input type="submit" name="submit" id="submit" value="Send Message" /></li>
+								</ul>
+							</form>
+
+							{% if success_message %}
+								<p style="margin-top: 10px; color: green; font-weight: bold;">
+									{{ success_message }}
+								</p>
+							{% endif %}
+						</div>
+					</section>
+
+				<!-- Footer -->
+					<footer class="wrapper style1 align-center">
+						<div class="inner">
+							<ul class="icons">
+								<li><a href="#" class="icon brands style2 fa-twitter"><span class="label">Twitter</span></a></li>
+								<li><a href="#" class="icon brands style2 fa-facebook-f"><span class="label">Facebook</span></a></li>
+								<li><a href="#" class="icon brands style2 fa-instagram"><span class="label">Instagram</span></a></li>
+								<li><a href="#" class="icon brands style2 fa-linkedin-in"><span class="label">LinkedIn</span></a></li>
+								<li><a href="#" class="icon style2 fa-envelope"><span class="label">Email</span></a></li>
+							</ul>
+							<p>&copy; Untitled. Design: <a href="https://html5up.net">HTML5 UP</a>.</p>
+						</div>
+					</footer>
+
+			</div>
+
+		<!-- Scripts -->
+
+		<script>
+			const imageUpload = document.getElementById("imageUpload");
+			const imagePreview = document.getElementById("imagePreview");
+
+			imageUpload.addEventListener("change", function () {
+				const file = this.files[0];
+
+				if (file) {
+					const reader = new FileReader();
+					reader.onload = function (e) {
+						imagePreview.src = e.target.result;
+					};
+					reader.readAsDataURL(file);
+				}
+			});
+		</script>
+
+		<script>
+			const form = document.getElementById("imageForm");
+			form.addEventListener("submit", function (e) {
+				e.preventDefault();
+				const formData = new FormData(form);
+				fetch("/palette", {
+					method: "POST",
+					body: formData
+				})
+				.then(response => response.json())
+				.then(data => {
+					const container = document.getElementById("paletteContainer");
+					const section = document.getElementById("paletteSection");
+					container.innerHTML = ""; // limpa cores antigas
+
+					// Mostrar a secção
+					section.style.display = "block";
+
+					data.colors.forEach(color => {
+						// Criar container da cor
+						const colorWrapper = document.createElement("div");
+						colorWrapper.style.display = "inline-block";
+						colorWrapper.style.textAlign = "center";
+						colorWrapper.style.margin = "5px";
+
+						// Criar bloco colorido
+						const colorDiv = document.createElement("div");
+						colorDiv.style.width = "60px";
+						colorDiv.style.height = "60px";
+						colorDiv.style.backgroundColor = `rgb(${color[0]},${color[1]},${color[2]})`;
+						colorDiv.style.border = "1px solid #000";
+						colorDiv.style.marginBottom = "5px";
+
+						// Criar texto com RGB e HEX
+						const colorText = document.createElement("div");
+						colorText.style.fontSize = "12px";
+						colorText.style.fontFamily = "monospace";
+						const hex = rgbToHex(color[0], color[1], color[2]);
+						colorText.innerText = `RGB(${color[0]},${color[1]},${color[2]})\n${hex}`;
+
+						// Adicionar divs ao wrapper
+						colorWrapper.appendChild(colorDiv);
+						colorWrapper.appendChild(colorText);
+
+						// Adicionar wrapper ao container principal
+						container.appendChild(colorWrapper);
+					});
+
+					// Função para converter RGB → HEX
+					function rgbToHex(r, g, b) {
+						return "#" + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+					}
+				})
+				.catch(error => console.error("Error:", error));
+			});
+		</script>
+
+			<script src="../static/js/jquery.min.js"></script>
+			<script src="../static/js/jquery.scrollex.min.js"></script>
+			<script src="../static/js/jquery.scrolly.min.js"></script>
+			<script src="../static/js/browser.min.js"></script>
+			<script src="../static/js/breakpoints.min.js"></script>
+			<script src="../static/js/util.js"></script>
+			<script src="../static/js/main.js"></script>
+
+	</body>
+</html>
